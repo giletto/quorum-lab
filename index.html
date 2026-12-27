@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101215" />
+    <title>Quorum Lab · Raft simulator</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./src/style.css" />
+    <script type="module" src="./src/main.ts"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+            <path
+              fill="currentColor"
+              fill-rule="evenodd"
+              d="M17 1 33 10v17l-6 3.5-6-6 5-3v-8L17 9l-8 4.5v9l8 4.5 1.5-.8 5.5 5.4L17 35 2 26.5V10Z"
+            />
+            <path fill="currentColor" d="m17 13 5 3v5l-5 2.5-5-2.5v-5Z" />
+          </svg>
+          Quorum Lab <span>Raft simulator</span>
+        </div>
+        <nav aria-label="Tools">
+          <button id="help" class="bare" data-icon="help">Guide</button>
+          <input type="file" accept=".json,application/json" id="file" hidden />
+          <button id="import" class="bare" data-icon="up">Import</button>
+          <button id="save" data-icon="down">Save trace</button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="toolbar">
+        <div class="choose">
+          <label for="case">Scenario</label>
+          <select id="case"></select>
+          <span id="branch" hidden>Branch</span>
+        </div>
+        <div class="playback">
+          <button id="rewind" aria-label="Rewind" title="Rewind" data-icon="rewind"></button>
+          <button id="play" class="accent"></button>
+          <button
+            id="step"
+            aria-label="Step 100 milliseconds"
+            title="Step 100 ms"
+            data-icon="step"
+          ></button>
+          <select id="speed" aria-label="Playback speed">
+            <option value="0.25">¼×</option>
+            <option value="0.5">½×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+          </select>
+        </div>
+      </div>
+      <div class="ruler">
+        <output id="current" aria-live="off"></output>
+        <div class="track">
+          <div id="ticks" aria-hidden="true"></div>
+          <input type="range" min="0" step="1" id="seek" aria-label="Simulation time" />
+        </div>
+        <span id="end"></span>
+      </div>
+      <div class="workspace">
+        <section class="network">
+          <div class="heading">
+            <h2>Network</h2>
+            <span id="health"></span>
+          </div>
+          <div id="map" role="group" aria-label="Select a node to control it">
+            <svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100" id="links"></svg>
+          </div>
+          <div class="actions">
+            <strong id="chosen"></strong>
+            <button id="isolate" data-icon="cut">Isolate</button>
+            <button id="stop"></button>
+            <button id="heal" data-icon="heal">Heal links</button>
+          </div>
+        </section>
+        <section class="logs">
+          <div class="heading">
+            <h2>Replication log</h2>
+            <div class="legend"><span>Committed</span><span>Pending</span></div>
+          </div>
+          <div
+            id="matrix"
+            role="region"
+            aria-label="Node logs, scroll for later entries"
+            tabindex="0"
+          ></div>
+          <form id="command">
+            <select id="target" aria-label="Send to leader"></select>
+            <input
+              id="value"
+              type="text"
+              aria-label="Write command"
+              placeholder="Enter a command"
+              maxlength="48"
+              required
+              value="x=7"
+            />
+            <button id="write" data-icon="arrow">Write</button>
+          </form>
+        </section>
+      </div>
+      <aside>
+        <span data-icon="info"></span>
+        <p id="explain"></p>
+      </aside>
+      <section class="journal">
+        <div class="heading">
+          <h2>Event stream</h2>
+          <select id="filter" aria-label="Filter events">
+            <option value="">All events</option>
+            <option value="network">Network</option>
+            <option value="election">Elections</option>
+            <option value="write">Writes</option>
+            <option value="commit">Commits</option>
+            <option value="sync">Sync</option>
+          </select>
+        </div>
+        <div id="events"></div>
+      </section>
+      <footer>
+        Seed <span id="seed"></span> · 5 nodes · Majority of 3
+        <button class="bare" id="restore">Restore scenario</button>
+      </footer>
+    </main>
+    <dialog id="instructions" aria-labelledby="guide-title">
+      <form method="dialog"><button aria-label="Close guide" data-icon="close" autofocus></button></form>
+      <h2 id="guide-title">Two leaders, one safe log</h2>
+      <p>
+        In <b>Conflicting writes</b>, the network cuts B off from its peers. B still thinks it leads term
+        1. In term 2, E wins an election and commits a different value at index 4.
+      </p>
+      <p>
+        Press <b>Play</b> to restore the links at 10 seconds. Watch the entry B loses. Only a write
+        replicated to a majority in the leader’s current term can advance its commit index.
+      </p>
+      <h3>Try a different outcome</h3>
+      <p>
+        Scrub to any instant or click an event. Select a node to isolate or stop it. Send a command to
+        either leader. Each intervention replaces all future actions and pauses the clock. Play or step
+        to deliver packets.
+      </p>
+      <p>
+        Use <b>Save trace</b> to share the entire schedule. Import loads it at zero. Restore scenario
+        discards your edits. Each run supports 300 actions and five simulated minutes.
+      </p>
+      <p>
+        Lines show current links. Moving dots carry messages. Each block holds an opaque command and the
+        term that created it. This model omits snapshots, disk I/O, client retries and membership
+        changes.
+      </p>
+    </dialog>
+    <div id="notice" hidden role="status"></div>
+  </body>
+</html>
