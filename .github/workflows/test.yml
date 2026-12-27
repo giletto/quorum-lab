@@ -21,3 +21,25 @@ jobs:
       - run: npm run explore
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+      - name: Package the tested site
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'giletto/quorum-lab'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'giletto/quorum-lab'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: github-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

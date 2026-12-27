@@ -4,6 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#101215" />
+    <meta
+      name="description"
+      content="Rewind a Raft network partition, stop nodes and test competing writes in a deterministic five-node simulator."
+    />
     <title>Quorum Lab · Raft simulator</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./src/style.css" />
@@ -127,6 +131,9 @@
       <footer>
         Seed <span id="seed"></span> · 5 nodes · Majority of 3
         <button class="bare" id="restore">Restore scenario</button>
+        <a href="https://github.com/giletto/quorum-lab" target="_blank" rel="noopener noreferrer"
+          >View source</a
+        >
       </footer>
     </main>
     <dialog id="instructions" aria-labelledby="guide-title">

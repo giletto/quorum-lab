@@ -1,5 +1,7 @@
 # Quorum Lab
 
+**[Try the live simulator](https://giletto.github.io/quorum-lab/)** · [Open the single-file viewer](https://giletto.github.io/quorum-lab/quorum-lab.html) · [Model notes](docs/model.md)
+
 A five-node Raft simulator with a rewindable network and a search tool for failure schedules. The viewer and command-line explorer run the same TypeScript model.
 
 Open **Conflicting writes** and look at the fourth column. Two nodes think they are leader. B accepted `x=4` in term 1. E committed `x=9` in term 2. What happens to the first three entries when B reconnects?

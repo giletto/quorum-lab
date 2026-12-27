@@ -581,6 +581,11 @@ footer {
   font: 12px var(--mono);
   color: var(--muted);
 }
+footer a {
+  color: var(--lime);
+  font: 500 14px Space, system-ui, sans-serif;
+  text-underline-offset: 3px;
+}
 footer button {
   margin-left: auto;
 }
