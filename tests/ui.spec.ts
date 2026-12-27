@@ -150,6 +150,7 @@ test.describe('narrow touchscreen', () => {
     await expect(node).toHaveAccessibleName(/follower/i)
     for (const width of [320, 360, 390, 768]) {
       await page.setViewportSize({ width, height: 800 })
+      await expect(page.locator('#case')).toHaveAccessibleName('Scenario')
       const overflow = await page.evaluate(() => {
         const issues: string[] = []
         if (document.documentElement.scrollWidth > innerWidth) issues.push('page')
